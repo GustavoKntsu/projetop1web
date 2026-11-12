@@ -12,34 +12,18 @@ const runSeeds = async () => {
     console.log("Conexão com o banco de dados estabelecida com sucesso!");
 
     try{
-          // Cria a instância da classe de seeds
-        const situationsSeeds = new CreateSituationsSeeds();
-
-        //Executa o método run da classe de seeds
-        await situationsSeeds.run(AppDataSource);
-
-        // Cria a instância da classe de seeds de users
+        // Cria a instância das classes de seeds
+        const situationsSeeds = new CreateSituationsSeeds();      
         const usersSeeds = new CreateUsersSeeds();
-
-        //Executa o método run da classe de seeds
-        await usersSeeds.run(AppDataSource);
-
-        // Cria a instância da classe de seeds de product_categories
-        const productCategoriesSeeds = new CreateProductCategoriesSeeds();
-
-        //Executa o método run da classe de seeds
-        await productCategoriesSeeds.run(AppDataSource);
-
-        // Cria a instância da classe de seeds de product_situations
         const productSituationsSeeds = new CreateProductSituationsSeeds();
-
-        //Executa o método run da classe de seeds
-        await productSituationsSeeds.run(AppDataSource);
-
-        // Cria a instância da classe de seeds de products
+        const productCategoriesSeeds = new CreateProductCategoriesSeeds();
         const productsSeeds = new CreateProductsSeeds();
 
-        //Executa o método run da classe de seeds
+        //Executar as seeds
+        await situationsSeeds.run(AppDataSource);       
+        await usersSeeds.run(AppDataSource);        
+        await productSituationsSeeds.run(AppDataSource);   
+        await productCategoriesSeeds.run(AppDataSource);        
         await productsSeeds.run(AppDataSource);
 
 

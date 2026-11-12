@@ -28,8 +28,22 @@ export default class CreateProductsSeeds {
         }
 
         const productsData = [
-            { name: "Mouse Gamer", category: categoria, situation: situacao },
-            { name: "Teclado Mecânico", category: categoria, situation: situacao },
+            { 
+                id: 1,
+                name: "Mouse Gamer", 
+                slug: "mouse-gamer",
+                description: "Mouse gamer com alta precisão e iluminação RGB",
+                price: "149.90",
+                category: categoria, 
+                situation: situacao },
+            { 
+                id: 2,
+                name: "Teclado Mecânico", 
+                slug: "teclado-mecanico",
+                description: "Teclado mecânico com switches azuis e iluminação RGB",
+                price: "299.90",
+                category: categoria, 
+                situation: situacao },
         ];
 
         await productsRepository.save(productsData);

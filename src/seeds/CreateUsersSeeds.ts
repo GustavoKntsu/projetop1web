@@ -9,25 +9,42 @@ export default class CreateUsersSeeds {
         const usersRepository = dataSource.getRepository(User);
         const situationsRepository = dataSource.getRepository(Situation);
 
-        const existingCount = await usersRepository.count();
-
+        const existingCount = await usersRepository.count();    
         if (existingCount > 0){
              console.log("A tabela 'users' já possui dados. Nenhuma seed será executada.");
              return; 
         }
 
         //Busca uma situation existente para vincular aos usuários
-        const situationAtivo = await situationsRepository.findOneBy({ nameSituation: "Ativo" });
+        const situationAtivo = await situationsRepository.findOne({ where: { id: 1 } });
 
         if (!situationAtivo){
-            console.log("Nenhuma situation 'Ativo' encontrada. Rode a seed de situations antes.");
+            console.log("Erro: Nenhuma situatioção encontrada com ID 1. Verifique se a tabela 'situations' está populada.");
             return;
         }
 
         const usersData = [
-            { name: "Gustavo", email: "gustavo@teste.com", situation: situationAtivo },
-            { name: "Maria", email: "maria@teste.com", situation: situationAtivo },
-            { name: "João", email: "joao@teste.com", situation: situationAtivo },
+            { 
+                id: 1,
+                name: "Gustavo", 
+                email: "gustavo@teste.com", 
+                password: "123456",
+                situation: situationAtivo 
+            },
+            { 
+                id: 2,
+                name: "Maria", 
+                email: "maria@teste.com", 
+                password: "654321",
+                situation: situationAtivo 
+            },
+            { 
+                id: 3,
+                name: "João", 
+                email: "joao@teste.com", 
+                password: "615243",
+                situation: situationAtivo 
+            },
         ];
 
         await usersRepository.save(usersData);

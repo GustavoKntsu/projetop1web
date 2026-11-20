@@ -9,9 +9,6 @@ export class AddPasswordToUsers1794519920299 implements MigrationInterface {
             isNullable: false,
             
         }))
-
-        //Ajustar a ordem da coluna
-        await queryRunner.query(`ALTER TABLE users MODIFY COLUMN password varchar(255) AFTER email`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

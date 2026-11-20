@@ -10,13 +10,17 @@ import { PaginationService } from "../services/PaginationService";
 import * as yup from "yup";
 //Importar a função Not do TypeORM para usar como restrição para ignorar o próprio ID na consulta
 import {Not} from "typeorm";
+// Importar a biblioteca para criptografar a senha
+import bcrypt from "bcryptjs";
+// Importar a função verifyToken do middleware de autenticação
+import { verifyToken } from "../middlewares/authMiddleware";
 
 
 // Criar uma instância do express
 const router = express.Router();
 
 // Criar a LISTA
-router.get("/users", async(req: Request, res: Response)=> {
+router.get("/users", verifyToken, async(req: Request, res: Response)=> {
     try{
 
         //Obter o repositório da entidade User
@@ -45,7 +49,7 @@ router.get("/users", async(req: Request, res: Response)=> {
 });
 
 // Criar a VIEW do item cadastrado em usuário
-router.get("/users/:id", async(req: Request, res: Response)=> {
+router.get("/users/:id", verifyToken, async(req: Request, res: Response)=> {
     try{
 
         const {id} = req.params;
@@ -75,7 +79,7 @@ router.get("/users/:id", async(req: Request, res: Response)=> {
 
 
 // Cadastra o item em usuário
-router.post("/users", async(req: Request, res: Response)=> {
+router.post("/users", verifyToken, async(req: Request, res: Response)=> {
     
     try{
         var data = req.body;
@@ -105,6 +109,9 @@ router.post("/users", async(req: Request, res: Response)=> {
             return;
         }
 
+        // Criptografar a senha antes de salvar
+        data.password = await bcrypt.hash(data.password, 10);
+
         // Criar um novo registro 
         const newUser = userRepository.create(data);
 
@@ -133,8 +140,64 @@ router.post("/users", async(req: Request, res: Response)=> {
     }
 });
 
+// Fazer a EDIT da senha do usuário
+router.put("/users-password/:id", verifyToken, async(req: Request, res: Response)=> {
+    try{
+
+        const {id} = req.params;
+
+        var data = req.body;
+
+        // Validar os dados utilizando o yup
+        const schema = yup.object().shape({
+            password: yup.string().required("O campo senha é obrigatório").min(6, "A senha deve ter no mínimo 6 caracteres"),
+        });
+
+        // Verificar se os dados passaram pela validação
+        await schema.validate(data, { abortEarly: false });     
+
+        const userRepository = AppDataSource.getRepository(User);
+        
+        const user = await userRepository.findOneBy({ id : parseInt(id as string) });
+
+        if(!user){
+            res.status(404).json({
+                menssagem: "Usuário não encontrado",
+            });
+            return;
+        }
+
+        // Criptografar a senha antes de salvar
+        data.password = await bcrypt.hash(data.password, 10);
+
+        //Atualiza os dados
+        userRepository.merge(user, data);
+
+        //Salva as alterações no banco de dados
+        const updatedUser = await userRepository.save(user);
+
+        res.status(200).json({
+            menssagem: "Senha do usuário atualizada com sucesso",
+            user: updatedUser,
+        });
+
+    }catch(error){    
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                message:error.errors,
+            });
+            return;
+        }     
+        res.status(500).json({
+            menssagem: "Erro ao atualizar a senha do usuário",
+            
+        });
+        return
+    }
+});
+
 //Fazer a EDIT do item cadastrado em usuário
-router.put("/users/:id", async(req: Request, res: Response)=> {
+router.put("/users/:id", verifyToken, async(req: Request, res: Response)=> {
     try{
 
         const {id} = req.params;

@@ -1,17 +1,19 @@
 //Importação do express
 import express from "express";
-//Importar as variaveis de ambiente
-import dotenv from "dotenv";
-
 //Importar a biblioteca para permitir conexão externa
 import cors from "cors";
 
-//Carregar as variáveis
+//Importar as variaveis de ambiente
+import dotenv from "dotenv";
+
+//Carregar as variáveis de ambiente do arquivo .env
 dotenv.config();
 
 //Criar uma instância do express
 const app = express();
 
+// Formatar as respostas JSON com indentação para facilitar a leitura
+app.set("json spaces", 2);
 
 //Criar um middleware para interpretar o corpo das requisições como JSON
 app.use(express.json());

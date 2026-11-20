@@ -1,6 +1,8 @@
 import { DataSource } from "typeorm";
 import { User } from "../entity/Users";
 import { Situation } from "../entity/Situations";
+// Importar a biblioteca para criptografar a senha
+import bcrypt from "bcryptjs";
 
 export default class CreateUsersSeeds {
     public async run (dataSource: DataSource): Promise<void> {
@@ -28,21 +30,21 @@ export default class CreateUsersSeeds {
                 id: 1,
                 name: "Gustavo", 
                 email: "gustavo@teste.com", 
-                password: "123456",
+                password: await bcrypt.hash("123456", 10),
                 situation: situationAtivo 
             },
             { 
                 id: 2,
                 name: "Maria", 
                 email: "maria@teste.com", 
-                password: "654321",
+                password: await bcrypt.hash("654321", 10),
                 situation: situationAtivo 
             },
             { 
                 id: 3,
                 name: "João", 
                 email: "joao@teste.com", 
-                password: "615243",
+                password: await bcrypt.hash("615243", 10),
                 situation: situationAtivo 
             },
         ];

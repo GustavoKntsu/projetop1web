@@ -9,8 +9,6 @@ export class AddSlugToProducts1794519507484 implements MigrationInterface {
             isUnique: true,
             isNullable: false,
         }))
-
-        await queryRunner.query(`ALTER TABLE products MODIFY COLUMN slug varchar(255) AFTER name`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

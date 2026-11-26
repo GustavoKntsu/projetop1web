@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm"
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, BeforeUpdate, BeforeInsert } from "typeorm"
 import { Situation } from "./Situations";
 // Importar a biblioteca para criptografar a senha
 import bcrypt from "bcryptjs";
@@ -17,6 +17,9 @@ export class User {
     
     @Column()
     password!: string;
+    
+    @Column({unique: true})
+    recoverPassword!: string;
 
     @ManyToOne(() => Situation, (situation) => situation.users)
     @JoinColumn({name: "situationId"})
@@ -27,6 +30,14 @@ export class User {
 
     @Column({type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP"})
     updatedAt!: Date;
+
+    @BeforeInsert()
+    @BeforeUpdate()
+    async hashPassword() : Promise<void> {
+        if(this.password) {
+            this.password = await bcrypt.hash(this.password, 10);
+        }
+    }
 
     // Método para comparar a senha informada pelo usuario com a senha armazenada no banco de dados
     async comparePassword(password: string): Promise<boolean> {

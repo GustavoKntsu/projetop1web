@@ -11,7 +11,7 @@ import { Not } from "typeorm";
 //Criar uma instância do express
 const router = express.Router();
 
-//Criar a LISTA
+//Criar a LISTAR
 router.get("/products", async(req: Request, res: Response)=> {
     try{
 
@@ -24,7 +24,7 @@ router.get("/products", async(req: Request, res: Response)=> {
         // definir o limite de registros por página
         const limit = Number(req.query.limit) || 10;
 
-        const result = await PaginationService.paginate(productRepository, page, limit, { id: "DESC" });
+        const result = await PaginationService.paginate(productRepository, page, limit, { id: "DESC" }, { situation: true, category: true });
 
 
         // Retornar a resposta com os dados e informações da paginação
@@ -48,7 +48,10 @@ router.get("/products/:id", async(req: Request, res: Response)=> {
 
         const productRepository = AppDataSource.getRepository(Product);
         
-        const product = await productRepository.findOneBy({ id : parseInt(id as string) });
+        const product = await productRepository.findOne({ 
+            relations: { situation: true, category: true },
+            where: { id: parseInt(id as string) },
+        });
 
         if(!product){
             res.status(404).json({

@@ -12,6 +12,8 @@ import * as yup from "yup";
 import crypto from "crypto";
 // Importar a biblioteca nodemailer para enviar e-mails
 import nodemailer from "nodemailer/lib/nodemailer";
+// Importar a função verifyToken do middleware de autenticação
+import { verifyToken } from "../middlewares/authMiddleware";
 
 //Criar uma instância do express
 const router = express.Router();
@@ -50,6 +52,83 @@ router.post("/", async (req: Request, res: Response)=> {
         return;
     }
 })
+
+
+// Criar a rota para validar o token
+router.get("/validate-token", verifyToken, async(req: Request, res: Response)=> {
+
+    res.status(200).json({
+            menssagem: "Token válido!",
+            userId: (req as any).user.id, 
+        });
+        return;
+
+
+});
+
+// Criar a rota pública para cadastrar usuário
+router.post("/new-users", async(req: Request, res: Response)=> {
+    
+    try{
+        var data = req.body;
+
+        // Validar os dados utilizando o yup
+        const schema = yup.object().shape({
+            name: yup.string().required("O campo nome é obrigatório").min(3, "O nome deve ter no mínimo 3 caracteres"),
+            email: yup.string().email("E-mail inválido").required("O campo e-mail é obrigatório"),
+            password: yup.string().required("O campo senha é obrigatório").min(6, "A senha deve ter no mínimo 6 caracteres"),
+            situation: yup.number().required("O campo situação é obrigatório"),
+        });
+
+        // Verificar se os dados passaram pela validação
+        await schema.validate(data, { abortEarly: false });
+        
+        const userRepository = AppDataSource.getRepository(User); 
+
+        // Verificar se já existe um usuário com o mesmo e-mail
+        const existingUser = await userRepository.findOne({ 
+            where: { email: data.email } 
+        });
+        
+        if(existingUser){
+            res.status(400).json({
+                menssagem: "Já existe um usuário cadastrado com este e-mail",
+            });
+            return;
+        }
+
+        // Criptografar a senha antes de salvar
+        //data.password = await bcrypt.hash(data.password, 10);
+
+        // Criar um novo registro 
+        const newUser = userRepository.create(data);
+
+        // Salvar o novo registro no banco de dados
+        await userRepository.save(newUser);
+
+        res.status(201).json({
+            menssagem: "Usuário cadastrado com sucesso",
+            situation: newUser,
+        });
+        
+        
+    }catch(error){
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                message:error.errors,
+            });
+            return;
+        }
+        
+        res.status(500).json({
+            menssagem: "Erro ao cadastrar usuário!",
+            
+        });
+
+    }
+});
+
+
 
 
 router.post("/recover-password", async (req: Request, res: Response) => {

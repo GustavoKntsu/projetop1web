@@ -3,6 +3,8 @@ import express, {Request, Response} from "express";
 import { AppDataSource } from "../data-source";
 import { ProductCategory } from "../entity/ProductCategories";
 import { PaginationService } from "../services/PaginationService";
+import * as yup from "yup";
+import { Not } from "typeorm";
 //Importar a conexão com o banco de dados
 
 //Criar uma instância do express
@@ -72,8 +74,28 @@ router.post("/product-categories", async(req: Request, res: Response)=> {
     
     try{
         var data = req.body;
+
+        const schema = yup.object().shape({
+            name: yup.string()
+                .required("O campo nome é obrigatório")
+                .min(3, "O campo nome deve ter no mínimo 3 caracteres")
+                .max(255, "O campo nome deve ter no máximo 255 caracteres"),
+        });
+
+        await schema.validate(data, { abortEarly: false });
         
         const productCategoryRepository = AppDataSource.getRepository(ProductCategory); 
+
+        const existingProductCategory = await productCategoryRepository.findOne({
+            where: { name: data.name }
+        });
+
+        if(existingProductCategory){
+            res.status(400).json({
+                mensagem: "Já existe uma categoria de produto cadastrada com esse nome",
+            });
+            return;
+        }
         
         const newProductCategory = productCategoryRepository.create(data);
 
@@ -86,9 +108,13 @@ router.post("/product-categories", async(req: Request, res: Response)=> {
         
         
     }catch(error){
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                mensagem: error.errors,
+            });
+            return;
+        }
 
-         console.error(error);
-        
         res.status(500).json({
             mensagem: "Erro ao cadastrar categoria de produto",
             
@@ -106,6 +132,15 @@ router.put("/product-categories/:id", async(req: Request, res: Response)=> {
 
         var data = req.body;
 
+        const schema = yup.object().shape({
+            name: yup.string()
+                .required("O campo nome é obrigatório")
+                .min(3, "O campo nome deve ter no mínimo 3 caracteres")
+                .max(255, "O campo nome deve ter no máximo 255 caracteres"),
+        });
+
+        await schema.validate(data, { abortEarly: false });
+
         const productCategoryRepository = AppDataSource.getRepository(ProductCategory);
         
         const productCategory = await productCategoryRepository.findOneBy({ id : parseInt(id as string) });
@@ -116,6 +151,21 @@ router.put("/product-categories/:id", async(req: Request, res: Response)=> {
             });
             return;
         }
+
+        const existingProductCategory = await productCategoryRepository.findOne({
+            where: {
+                name: data.name,
+                id: Not(parseInt(id as string)),
+            }
+        });
+
+        if(existingProductCategory){
+            res.status(400).json({
+                mensagem: "Já existe uma categoria de produto cadastrada com esse nome",
+            });
+            return;
+        }
+
         //Atualiza od dados
         productCategoryRepository.merge(productCategory, data);
         //Salva as alterações no banco de dados
@@ -128,7 +178,13 @@ router.put("/product-categories/:id", async(req: Request, res: Response)=> {
             productCategory: updatedProductCategory,
         });
 
-    }catch(error){         
+    }catch(error){
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                mensagem: error.errors,
+            });
+            return;
+        }
         res.status(500).json({
             mensagem: "Erro ao atualizar a categoria de produto",
             
@@ -162,7 +218,7 @@ router.delete("/product-categories/:id", async(req: Request, res: Response)=> {
 
     }catch(error){         
         res.status(500).json({
-            mensagem: "Erro ao atualizar a categoria de produto",
+            mensagem: "Erro ao excluir a categoria de produto",
             
         });
         return

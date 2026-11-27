@@ -218,7 +218,7 @@ router.delete("/situations/:id", async(req: Request, res: Response)=> {
 
     }catch(error){         
         res.status(500).json({
-            menssagem: "Erro ao atualizar a situação",
+            menssagem: "Erro ao excluir a situação",
             
         });
         return

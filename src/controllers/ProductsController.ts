@@ -85,11 +85,6 @@ router.post("/products", async(req: Request, res: Response)=> {
                 .required("O campo nome é obrigatório")
                 .min(3, "O nome deve ter no mínimo 3 caracteres")
                 .max(255, "O nome deve ter no máximo 255 caracteres"),
-            slug: yup
-                .string()
-                .required("O campo slug é obrigatório")
-                .min(3, "O slug deve ter no mínimo 3 caracteres")
-                .max(255, "O slug deve ter no máximo 255 caracteres"),
             description: yup
                 .string()
                 .required("O campo descrição é obrigatório")
@@ -175,12 +170,11 @@ router.put("/products/:id", async(req: Request, res: Response)=> {
                 .string()
                 .required("O campo nome é obrigatório")
                 .min(3, "O campo nome deve ter no mínimo 3 caracteres")
-                .max(100, "O campo nome deve ter no máximo 100 caracteres"),
+                .max(255, "O campo nome deve ter no máximo 255 caracteres"),
             description: yup
                 .string()
                 .required("O campo descrição é obrigatório")
-                .min(10, "O campo descrição deve ter no mínimo 10 caracteres")
-                .max(500, "O campo descrição deve ter no máximo 500 caracteres"),
+                .min(10, "O campo descrição deve ter no mínimo 10 caracteres"),
             price: yup
                 .number()
                 .typeError("O campo preço deve ser um número")
@@ -246,7 +240,13 @@ router.put("/products/:id", async(req: Request, res: Response)=> {
             product: updatedProduct,
         });
 
-    }catch(error){         
+    }catch(error){
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                erros: error.errors,
+            });
+            return;
+        }
         res.status(500).json({
             mensagem: "Erro ao atualizar o produto",
             
@@ -280,7 +280,7 @@ router.delete("/products/:id", async(req: Request, res: Response)=> {
 
     }catch(error){         
         res.status(500).json({
-            mensagem: "Erro ao atualizar o produto",
+            mensagem: "Erro ao excluir o produto",
             
         });
         return

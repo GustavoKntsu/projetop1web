@@ -18,8 +18,8 @@ export class User {
     @Column()
     password!: string;
     
-    @Column({unique: true})
-    recoverPassword!: string;
+    @Column({ unique: true, nullable: true })
+    recoverPassword!: string | null;
 
     @ManyToOne(() => Situation, (situation) => situation.users)
     @JoinColumn({name: "situationId"})
@@ -34,7 +34,7 @@ export class User {
     @BeforeInsert()
     @BeforeUpdate()
     async hashPassword() : Promise<void> {
-        if(this.password) {
+        if (this.password && !this.password.startsWith("$2a$") && !this.password.startsWith("$2b$")) {
             this.password = await bcrypt.hash(this.password, 10);
         }
     }

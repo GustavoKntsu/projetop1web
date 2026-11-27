@@ -3,6 +3,8 @@ import express, {Request, Response} from "express";
 import { AppDataSource } from "../data-source";
 import { ProductSituation } from "../entity/ProductSituations";
 import { PaginationService } from "../services/PaginationService";
+import * as yup from "yup";
+import { Not } from "typeorm";
 //Importar a conexão com o banco de dados
 
 //Criar uma instância do express
@@ -72,8 +74,28 @@ router.post("/product-situations", async(req: Request, res: Response)=> {
     
     try{
         var data = req.body;
+
+        const schema = yup.object().shape({
+            name: yup.string()
+                .required("O campo nome é obrigatório")
+                .min(3, "O campo nome deve ter no mínimo 3 caracteres")
+                .max(255, "O campo nome deve ter no máximo 255 caracteres"),
+        });
+
+        await schema.validate(data, { abortEarly: false });
         
         const productSituationRepository = AppDataSource.getRepository(ProductSituation); 
+
+        const existingProductSituation = await productSituationRepository.findOne({
+            where: { name: data.name }
+        });
+
+        if(existingProductSituation){
+            res.status(400).json({
+                mensagem: "Já existe uma situação de produto cadastrada com esse nome",
+            });
+            return;
+        }
         
         const newProductSituation = productSituationRepository.create(data);
 
@@ -86,6 +108,12 @@ router.post("/product-situations", async(req: Request, res: Response)=> {
         
         
     }catch(error){
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                mensagem: error.errors,
+            });
+            return;
+        }
         
         res.status(500).json({
             mensagem: "Erro ao cadastrar situação de produto",
@@ -104,6 +132,15 @@ router.put("/product-situations/:id", async(req: Request, res: Response)=> {
 
         var data = req.body;
 
+        const schema = yup.object().shape({
+            name: yup.string()
+                .required("O campo nome é obrigatório")
+                .min(3, "O campo nome deve ter no mínimo 3 caracteres")
+                .max(255, "O campo nome deve ter no máximo 255 caracteres"),
+        });
+
+        await schema.validate(data, { abortEarly: false });
+
         const productSituationRepository = AppDataSource.getRepository(ProductSituation);
         
         const productSituation = await productSituationRepository.findOneBy({ id : parseInt(id as string) });
@@ -114,6 +151,21 @@ router.put("/product-situations/:id", async(req: Request, res: Response)=> {
             });
             return;
         }
+
+        const existingProductSituation = await productSituationRepository.findOne({
+            where: {
+                name: data.name,
+                id: Not(parseInt(id as string)),
+            }
+        });
+
+        if(existingProductSituation){
+            res.status(400).json({
+                mensagem: "Já existe uma situação de produto cadastrada com esse nome",
+            });
+            return;
+        }
+
         //Atualiza od dados
         productSituationRepository.merge(productSituation, data);
         //Salva as alterações no banco de dados
@@ -126,7 +178,13 @@ router.put("/product-situations/:id", async(req: Request, res: Response)=> {
             productSituation: updatedProductSituation,
         });
 
-    }catch(error){         
+    }catch(error){
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                mensagem: error.errors,
+            });
+            return;
+        }
         res.status(500).json({
             mensagem: "Erro ao atualizar a situação de produto",
             
@@ -160,7 +218,7 @@ router.delete("/product-situations/:id", async(req: Request, res: Response)=> {
 
     }catch(error){         
         res.status(500).json({
-            mensagem: "Erro ao atualizar a situação de produto",
+            mensagem: "Erro ao excluir a situação de produto",
             
         });
         return

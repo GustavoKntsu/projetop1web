@@ -1,4 +1,4 @@
-﻿## Requisitos
+## Requisitos
 
 * Node.js 22 ou superior - Conferir a versão: node -v
 * MySQL 8 ou superior - Conferir a versão: mysql --version
@@ -116,6 +116,15 @@ npx typeorm migration:create src/migration/CreateSituationsTable
 ``` 
 ```
 npx typeorm migration:create src/migration/CreateUsersTable
+```
+```
+npx typeorm migration:create src/migration/CreateProductCategoriesTable
+```
+```
+npx typeorm migration:create src/migration/CreateProductSituationsTable
+```
+```
+npx typeorm migration:create src/migration/CreateProductsTable
 ```
 ```
 npx typeorm migration:create src/migration/AddSlugToProducts

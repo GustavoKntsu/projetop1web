@@ -237,7 +237,7 @@ router.put("/users/:id", verifyToken, async(req: Request, res: Response)=> {
 
         if(existingUser){
             res.status(400).json({
-                menssagem: "Já existe um usuário cadastrado com este nome",
+                menssagem: "Já existe um usuário cadastrado com este e-mail",
             });
             return;
         }
@@ -269,7 +269,7 @@ router.put("/users/:id", verifyToken, async(req: Request, res: Response)=> {
 });
 
 //Deletar o item cadastrado em usuário
-router.delete("/users/:id", async(req: Request, res: Response)=> {
+router.delete("/users/:id", verifyToken, async(req: Request, res: Response)=> {
     try{
 
         const {id} = req.params;

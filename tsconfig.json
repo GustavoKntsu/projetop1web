@@ -11,8 +11,6 @@
     "skipLibCheck": true,                                 /* Skip type checking all .d.ts files. */
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "resolveJsonModule": true,
-    "moduleResolution": "node",
-    "ignoreDeprecations": "6.0"
+    "resolveJsonModule": true
   }
 }
